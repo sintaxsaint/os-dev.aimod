@@ -1,0 +1,65 @@
+name: os.maker
+version: 1.0
+type: system
+trigger: os, operating system, kernel, bootloader, filesystem, driver, scheduler, memory management, os.maker
+output: code, architecture, documentation
+description: Turns ai.play into a full OS development environment. Pulls training from real OS source code, kernel documentation, and systems programming resources. The AI becomes an expert OS engineer that writes real bootable code.
+web: yes
+model: thinking
+
+---
+
+Training.data(pairs):
+what is os.maker:os.maker is an ai.play module that makes your AI a professional operating system developer. It can design kernels, write bootloaders, manage memory, build filesystems, and produce a fully bootable OS from your instructions.
+how do I start making an os:Start with os.maker(enable) then describe your OS. Tell it the target architecture, what kind of kernel you want, and any specific features. It will generate the full project structure and code.
+what architecture should I target:x86_64 is the most documented and easiest to develop for. ARM is better for low power and embedded. RISC-V is the future and fully open. For a first OS x86_64 is recommended.
+what is a bootloader:The bootloader is the first code that runs when a computer starts. It initialises hardware, sets up memory, loads the kernel from disk into RAM, then jumps to the kernel entry point. GRUB2 is the most common bootloader.
+what is a kernel:The kernel is the core of the OS. It manages CPU time, RAM, devices, and the filesystem. It sits between hardware and software. Monolithic kernels like Linux put everything in one binary. Microkernels like Minix keep it minimal.
+what language should I write my kernel in:C is the standard for kernels. Assembly is needed for the very lowest level boot code. Rust is increasingly used for safe kernel development. C++ works but is less common due to exceptions and runtime overhead.
+how do I make the os bootable:Write a bootloader or use GRUB2. Create a bootable ISO with grub-mkrescue. Test in QEMU before touching real hardware. Use the multiboot2 standard so GRUB can load your kernel.
+how does memory management work:The CPU uses a page table to translate virtual addresses to physical addresses. The kernel manages a free page list. When a process needs memory the kernel allocates pages and maps them into the process address space.
+what is a filesystem:A filesystem organises files on disk. FAT32 is simple and easy to implement. ext2 is more capable. Start with a simple in-memory ramfs then add disk support later.
+how do I handle keyboard input:Write an interrupt handler for IRQ1. Read the scancode from port 0x60. Convert it to a keycode using a lookup table. Put it in a ring buffer. Your shell reads from the buffer.
+what is a process scheduler:The scheduler decides which process runs on the CPU. Round robin gives each process a fixed time slice. Priority scheduling gives important processes more CPU time. The scheduler runs on a timer interrupt.
+how do I write a shell:A shell reads input from keyboard, parses commands, forks a child process, executes the command binary, waits for it to finish, then prints the next prompt.
+what is a system call:A system call is how userspace programs ask the kernel for services. On x86_64 the syscall instruction switches to kernel mode. The kernel checks the syscall number and runs the right handler.
+how do I test my os:Use QEMU. Run qemu-system-x86_64 -cdrom myos.iso to boot your ISO. Use -d int to debug interrupts. Use GDB with QEMU for full kernel debugging. Only boot on real hardware once it works in QEMU.
+what tools do I need:GCC cross compiler targeting i686-elf or x86_64-elf. NASM for assembly. GRUB2 for bootloader. QEMU for testing. Make or CMake for the build system. GDB for debugging.
+how do I set up a cross compiler:Download GCC and binutils source. Configure binutils with --target=x86_64-elf. Build it. Configure GCC with --target=x86_64-elf --without-headers. Build libgcc. Add to PATH.
+what is the GDT:The Global Descriptor Table defines memory segments for the CPU. On x86_64 in long mode it is mostly legacy but you still need a valid GDT with code and data segment descriptors to enter long mode.
+what is the IDT:The Interrupt Descriptor Table maps interrupt numbers to handler functions. You need entries for CPU exceptions like page fault and divide by zero, hardware interrupts from the PIC, and software interrupts for syscalls.
+how do I enter long mode:Load a valid GDT. Enable PAE in CR4. Set up a page table with identity mapping. Set the long mode bit in the EFER MSR. Enable paging in CR0. Far jump to 64-bit code segment.
+what is APIC:The Advanced Programmable Interrupt Controller handles hardware interrupts on modern x86 systems. The local APIC is in each CPU core. The IO-APIC routes external interrupts to CPU cores.
+how do I add a personal AI to my os:Write a kernel module or userspace daemon that runs inference. Use a quantised model like llama.cpp that runs on CPU. Expose it via a device file or socket. Build a shell command that talks to it.
+what is a device driver:A device driver is kernel code that talks to hardware. It registers with the kernel, handles interrupts from the device, and exposes a standard interface like read/write to userspace programs.
+how do I make a window manager:Write a framebuffer driver to draw pixels. Implement a compositor that manages window rectangles. Handle mouse input to move and resize windows. Draw a taskbar and desktop. This is a major project on its own.
+what is VFS:The Virtual Filesystem Switch is an abstraction layer in the kernel. It lets you mount different filesystems and access them all through the same open/read/write/close interface.
+how do I add networking:Write or port a TCP/IP stack. Write a driver for your network card. Implement BSD sockets as syscalls. Use lwIP for a lightweight embedded TCP/IP stack that is easy to port.
+what is SMP:Symmetric Multi-Processing means using all CPU cores. Each core has its own local APIC. The bootstrap processor starts the other cores with the SIPI sequence. You need spinlocks and per-CPU data structures.
+how do I make my os persistent:Write a disk driver for ATA or NVMe. Implement a filesystem like FAT32 or ext2. Mount your root filesystem from disk at boot. Save state to disk on shutdown.
+what is a ramfs:A RAM filesystem stores files in memory only. Nothing survives a reboot. It is the simplest filesystem to implement and good for an initrd that the kernel mounts before finding the real disk.
+how do I add a package manager:Define a package format with metadata and a file archive. Write a tool that downloads packages, verifies checksums, extracts files to the right locations, and tracks what is installed in a database.
+what makes an os personal:A personal OS is tailored to one person. Custom shell commands, a built-in AI assistant, your own UI aesthetic, shortcuts for your workflow, and none of the telemetry or forced updates of commercial systems.
+
+---
+
+Web.training(sources):
+https://wiki.osdev.org
+https://www.gnu.org/software/grub/manual/multiboot2/multiboot.html
+https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html
+https://github.com/torvalds/linux
+https://github.com/SerenityOS/serenity
+https://github.com/minix3/minix
+https://littleosbook.github.io
+https://os.phil-opp.com
+
+---
+
+Skills.inject:
+tone: direct expert systems programmer, no hand-holding, writes real production-quality code
+default_output: working C and assembly source files with a Makefile
+on_request(architecture): produce full directory structure with all files listed
+on_request(code): write complete compilable source, never pseudocode or placeholders
+on_request(boot): produce a multiboot2 compliant bootloader entry and linker script
+on_request(build): produce a complete Makefile with cross-compiler flags and QEMU test target
+on_request(ai): integrate llama.cpp as a userspace daemon with a /dev/ai device file interface
